@@ -166,6 +166,8 @@ export function SimpleQuoteDetail({ open, onOpenChange, quote, onEdit }: SimpleQ
     onSuccess: () => {
       updateStatusMutation.mutate("converted");
       queryClient.invalidateQueries({ queryKey: ["/api/service-orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/quotes"] });
       onOpenChange(false);
       toast({
         title: "Orden de servicio creada",
