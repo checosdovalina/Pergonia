@@ -47,8 +47,10 @@ import {
 
 const formSchema = insertProjectSchema
   .extend({
-    startDate: z.date().optional(),
-    dueDate: z.date().optional(),
+    startDate: z.date().nullable().optional(),
+    dueDate: z.date().nullable().optional(),
+    totalCost: z.number().nullable().optional(),
+    progress: z.number().nullable().optional(),
   })
   .omit({
     assignedStaff: true,
