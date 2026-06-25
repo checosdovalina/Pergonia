@@ -256,6 +256,7 @@ export function ProjectForm({ initialData, onSuccess }: ProjectFormProps) {
                     <SelectItem value="Jardín / Paisajismo">Jardín / Paisajismo</SelectItem>
                     <SelectItem value="Remodelación">Remodelación</SelectItem>
                     <SelectItem value="Proyecto Integral">Proyecto Integral</SelectItem>
+                    <SelectItem value="Otro">Otro</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
