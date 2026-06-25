@@ -703,6 +703,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           title: body.workAddress || quote?.workAddress || `Proyecto Cliente #${clientId}`,
           address: body.workAddress || quote?.workAddress || "",
           status: "in_progress",
+          serviceType: "other",
           description: "Proyecto creado automáticamente al convertir cotización a orden de servicio.",
           totalCost: quote?.totalEstimate ? Number(quote.totalEstimate) : 0,
         });
