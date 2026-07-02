@@ -223,13 +223,13 @@ export default function LandingPage() {
 
           {/* Links — centrados en el ancho total */}
           <div className="flex-1 flex justify-center gap-8 text-base uppercase tracking-widest font-bold text-[#f5f0e8]">
-            {["servicios", "galeria", "nosotros", "sucursales", "contacto"].map((id) => (
+            {["servicios", "galeria", "recorrido", "nosotros", "sucursales", "contacto"].map((id) => (
               <button
                 key={id}
                 onClick={() => scrollTo(id)}
                 className="hover:text-[#c9a962] transition-colors duration-300"
               >
-                {id === "galeria" ? "Galería" : id.charAt(0).toUpperCase() + id.slice(1)}
+                {id === "galeria" ? "Galería" : id === "recorrido" ? "Recorrido 360°" : id.charAt(0).toUpperCase() + id.slice(1)}
               </button>
             ))}
           </div>
@@ -247,14 +247,14 @@ export default function LandingPage() {
       {/* Mobile Menu */}
       {menuOpen && (
         <div className="fixed inset-0 z-40 bg-[#4a5e30] flex flex-col items-center justify-center gap-10">
-          {["servicios", "galeria", "nosotros", "sucursales", "contacto"].map((id) => (
+          {["servicios", "galeria", "recorrido", "nosotros", "sucursales", "contacto"].map((id) => (
             <button
               key={id}
               onClick={() => scrollTo(id)}
               className="text-[#f5f0e8] text-3xl font-serif tracking-wide hover:text-[#c9a962] transition-colors"
               style={{ fontFamily: "'Playfair Display', serif" }}
             >
-              {id === "galeria" ? "Galería" : id.charAt(0).toUpperCase() + id.slice(1)}
+              {id === "galeria" ? "Galería" : id === "recorrido" ? "Recorrido 360°" : id.charAt(0).toUpperCase() + id.slice(1)}
             </button>
           ))}
         </div>
@@ -456,6 +456,38 @@ export default function LandingPage() {
           </div>
         </div>
       )}
+
+      {/* ── RECORRIDO VIRTUAL 360° ── */}
+      <section id="recorrido" className="py-24 md:py-32 bg-[#2a361c] text-[#f5f0e8]">
+        <div className="max-w-6xl mx-auto px-4 md:px-8">
+          <div className="text-center mb-12">
+            <p className="text-[#c9a962] uppercase tracking-[0.3em] text-xs font-bold mb-4">Tecnología Inmersiva</p>
+            <h2 className="text-4xl md:text-5xl font-serif mb-5" style={{ fontFamily: "'Playfair Display', serif" }}>
+              Recorrido Virtual 360°
+            </h2>
+            <p className="text-[#f5f0e8]/70 max-w-xl mx-auto text-base leading-relaxed">
+              Explora nuestros proyectos de manera interactiva. Recorre cada espacio como si estuvieras ahí antes de que comience la construcción.
+            </p>
+          </div>
+
+          <div className="relative w-full overflow-hidden rounded-sm shadow-2xl" style={{ paddingBottom: "56.25%" }}>
+            <iframe
+              src="https://kuula.co/share/collection/7MtGv?logo=1&info=1&fs=1&vr=0&thumbs=1"
+              title="Recorrido Virtual 360° — Pergonia Arquitectura Exterior"
+              className="absolute inset-0 w-full h-full"
+              style={{ border: "none" }}
+              frameBorder="0"
+              allowFullScreen
+              allow="xr-spatial-tracking; gyroscope; accelerometer"
+              scrolling="no"
+            />
+          </div>
+
+          <p className="text-center text-[#f5f0e8]/40 text-xs mt-6 tracking-wide">
+            Usa el cursor para explorar · Haz clic en las escenas para navegar entre espacios
+          </p>
+        </div>
+      </section>
 
       {/* ── TESTIMONIAL / NOSOTROS ── */}
       <section id="nosotros" className="py-32 px-4 md:px-8 bg-white border-y border-[#c9a962]/20">
