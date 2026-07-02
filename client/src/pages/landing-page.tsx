@@ -487,12 +487,12 @@ export default function LandingPage() {
             Usa el cursor para explorar · Haz clic en las escenas para navegar entre espacios
           </p>
 
-          {/* ── ANTES Y DURANTE ── */}
+          {/* ── ANTES · DURANTE · RESULTADO ── */}
           <div className="mt-20">
             <div className="text-center mb-10">
               <p className="text-[#c9a962] uppercase tracking-[0.3em] text-xs font-bold mb-3">El proceso</p>
               <h3 className="text-3xl md:text-4xl font-serif" style={{ fontFamily: "'Playfair Display', serif" }}>
-                Antes &amp; Durante
+                Antes · Durante · Resultado
               </h3>
             </div>
 
@@ -505,7 +505,7 @@ export default function LandingPage() {
                 <img
                   src="/proyecto-antilope/antes-1.jpg"
                   alt="Estado anterior del proyecto"
-                  className="w-full h-72 md:h-96 object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="w-full h-72 md:h-80 object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
               <div className="relative overflow-hidden group">
@@ -515,7 +515,7 @@ export default function LandingPage() {
                 <img
                   src="/proyecto-antilope/antes-2.jpg"
                   alt="Estado anterior del proyecto"
-                  className="w-full h-72 md:h-96 object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="w-full h-72 md:h-80 object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
 
@@ -527,7 +527,7 @@ export default function LandingPage() {
                 <img
                   src="/proyecto-antilope/proceso-1.jpg"
                   alt="Proyecto en proceso de construcción"
-                  className="w-full h-72 md:h-96 object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="w-full h-72 md:h-80 object-cover transition-transform duration-700 group-hover:scale-105"
                   style={{ filter: "brightness(1.08) contrast(1.12) saturate(1.18)" }}
                 />
               </div>
@@ -538,8 +538,30 @@ export default function LandingPage() {
                 <img
                   src="/proyecto-antilope/proceso-2.jpg"
                   alt="Interior del proyecto en proceso"
-                  className="w-full h-72 md:h-96 object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="w-full h-72 md:h-80 object-cover transition-transform duration-700 group-hover:scale-105"
                   style={{ filter: "brightness(1.15) contrast(1.18) saturate(1.22)" }}
+                />
+              </div>
+
+              {/* RESULTADO FINAL — ocupa las 2 columnas en mobile, fila completa en desktop */}
+              <div className="relative overflow-hidden group md:col-span-1">
+                <span className="absolute top-4 left-4 z-10 bg-[#4a5e30] text-[#f5f0e8] text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-sm">
+                  Resultado
+                </span>
+                <img
+                  src="/proyecto-antilope/resultado-1.jpg"
+                  alt="Proyecto terminado — vista exterior nocturna"
+                  className="w-full h-72 md:h-[26rem] object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
+              <div className="relative overflow-hidden group md:col-span-1">
+                <span className="absolute top-4 left-4 z-10 bg-[#4a5e30] text-[#f5f0e8] text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-sm">
+                  Resultado
+                </span>
+                <img
+                  src="/proyecto-antilope/resultado-2.jpg"
+                  alt="Proyecto terminado — vista panorámica nocturna"
+                  className="w-full h-72 md:h-[26rem] object-cover object-center transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
             </div>
