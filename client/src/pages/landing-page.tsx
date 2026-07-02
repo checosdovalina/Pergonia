@@ -486,6 +486,64 @@ export default function LandingPage() {
           <p className="text-center text-[#f5f0e8]/40 text-xs mt-6 tracking-wide">
             Usa el cursor para explorar · Haz clic en las escenas para navegar entre espacios
           </p>
+
+          {/* ── ANTES Y DURANTE ── */}
+          <div className="mt-20">
+            <div className="text-center mb-10">
+              <p className="text-[#c9a962] uppercase tracking-[0.3em] text-xs font-bold mb-3">El proceso</p>
+              <h3 className="text-3xl md:text-4xl font-serif" style={{ fontFamily: "'Playfair Display', serif" }}>
+                Antes &amp; Durante
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
+              {/* ANTES */}
+              <div className="relative overflow-hidden group">
+                <span className="absolute top-4 left-4 z-10 bg-black/60 text-[#f5f0e8] text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-sm">
+                  Antes
+                </span>
+                <img
+                  src="/proyecto-antilope/antes-1.jpg"
+                  alt="Estado anterior del proyecto"
+                  className="w-full h-72 md:h-96 object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
+              <div className="relative overflow-hidden group">
+                <span className="absolute top-4 left-4 z-10 bg-black/60 text-[#f5f0e8] text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-sm">
+                  Antes
+                </span>
+                <img
+                  src="/proyecto-antilope/antes-2.jpg"
+                  alt="Estado anterior del proyecto"
+                  className="w-full h-72 md:h-96 object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
+
+              {/* DURANTE */}
+              <div className="relative overflow-hidden group">
+                <span className="absolute top-4 left-4 z-10 bg-[#c9a962]/90 text-[#2a361c] text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-sm">
+                  En proceso
+                </span>
+                <img
+                  src="/proyecto-antilope/proceso-1.jpg"
+                  alt="Proyecto en proceso de construcción"
+                  className="w-full h-72 md:h-96 object-cover transition-transform duration-700 group-hover:scale-105"
+                  style={{ filter: "brightness(1.08) contrast(1.12) saturate(1.18)" }}
+                />
+              </div>
+              <div className="relative overflow-hidden group">
+                <span className="absolute top-4 left-4 z-10 bg-[#c9a962]/90 text-[#2a361c] text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-sm">
+                  En proceso
+                </span>
+                <img
+                  src="/proyecto-antilope/proceso-2.jpg"
+                  alt="Interior del proyecto en proceso"
+                  className="w-full h-72 md:h-96 object-cover transition-transform duration-700 group-hover:scale-105"
+                  style={{ filter: "brightness(1.15) contrast(1.18) saturate(1.22)" }}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
