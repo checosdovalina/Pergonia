@@ -23,6 +23,9 @@ const editSchema = z.object({
   name: z.string().min(1, "El nombre es requerido"),
   username: z.string().min(3, "El usuario debe tener al menos 3 caracteres"),
   role: z.enum(["user", "admin", "superadmin", "auxiliar"]),
+  password: z.string().optional().refine(v => !v || v.length >= 6, {
+    message: "La contraseña debe tener al menos 6 caracteres",
+  }),
 });
 
 const createSchema = editSchema.extend({
@@ -53,7 +56,7 @@ export default function AdminUsers() {
 
   const editForm = useForm<EditValues>({
     resolver: zodResolver(editSchema),
-    defaultValues: { name: "", username: "", role: "user" },
+    defaultValues: { name: "", username: "", role: "user", password: "" },
   });
 
   const createForm = useForm<CreateValues>({
@@ -96,7 +99,7 @@ export default function AdminUsers() {
 
   const openEdit = (u: SafeUser) => {
     setEditUser(u);
-    editForm.reset({ name: u.name, username: u.username, role: u.role as "user" | "admin" | "superadmin" });
+    editForm.reset({ name: u.name, username: u.username, role: u.role as "user" | "admin" | "superadmin" | "auxiliar", password: "" });
   };
 
   const filtered = users.filter(u =>
@@ -226,6 +229,13 @@ export default function AdminUsers() {
                       <SelectItem value="superadmin">Super Admin</SelectItem>
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )} />
+              <FormField control={editForm.control} name="password" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nueva contraseña <span className="text-muted-foreground font-normal">(opcional)</span></FormLabel>
+                  <FormControl><Input {...field} type="password" placeholder="Dejar en blanco para no cambiar" /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />

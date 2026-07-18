@@ -2762,12 +2762,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       const { db: database } = await import("./db");
       const { users: usersTable } = await import("@shared/schema");
-      const { name, role, username } = req.body;
+      const { name, role, username, password } = req.body;
+      const updateData: Record<string, any> = { name, role, username };
+      if (password && password.trim().length >= 6) {
+        updateData.password = `hashed_${password}`;
+      }
       const [updated] = await database.update(usersTable)
-        .set({ name, role, username })
+        .set(updateData)
         .where(eq(usersTable.id, parseInt(req.params.id)))
         .returning();
-      const { password, ...safeUser } = updated;
+      const { password: _pw, ...safeUser } = updated;
       res.json(safeUser);
     } catch (error) {
       res.status(500).json({ message: (error as Error).message });
