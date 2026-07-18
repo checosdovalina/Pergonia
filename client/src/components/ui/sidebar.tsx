@@ -56,7 +56,9 @@ export function Sidebar({ className }: SidebarProps) {
     setCollapsed(prev => prev.includes(label) ? prev.filter(l => l !== label) : [...prev, label]);
   };
 
-  const navGroups: NavGroup[] = [
+  const isAuxiliar = user?.role === "auxiliar";
+
+  const fullNavGroups: NavGroup[] = [
     {
       label: "Principal",
       links: [
@@ -95,6 +97,18 @@ export function Sidebar({ className }: SidebarProps) {
       ],
     },
   ];
+
+  const auxiliarNavGroups: NavGroup[] = [
+    {
+      label: "Mi trabajo",
+      links: [
+        { name: "Clientes", path: "/dashboard/clients", icon: <Users className="w-4 h-4" /> },
+        { name: "Cotizaciones", path: "/dashboard/simple-quotes", icon: <FileText className="w-4 h-4" /> },
+      ],
+    },
+  ];
+
+  const navGroups = isAuxiliar ? auxiliarNavGroups : fullNavGroups;
   
   const userInitials = user?.name
     ? user.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
@@ -132,7 +146,9 @@ export function Sidebar({ className }: SidebarProps) {
           </Avatar>
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground truncate">{user?.name}</p>
-            <p className="text-xs text-muted-foreground capitalize">{user?.role === "superadmin" ? "Super Admin" : user?.role}</p>
+            <p className="text-xs text-muted-foreground capitalize">
+              {user?.role === "superadmin" ? "Super Admin" : user?.role === "auxiliar" ? "Auxiliar" : user?.role}
+            </p>
           </div>
         </div>
       </div>

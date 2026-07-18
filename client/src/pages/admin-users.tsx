@@ -22,7 +22,7 @@ type SafeUser = { id: number; username: string; name: string; role: string };
 const editSchema = z.object({
   name: z.string().min(1, "El nombre es requerido"),
   username: z.string().min(3, "El usuario debe tener al menos 3 caracteres"),
-  role: z.enum(["user", "admin", "superadmin"]),
+  role: z.enum(["user", "admin", "superadmin", "auxiliar"]),
 });
 
 const createSchema = editSchema.extend({
@@ -36,6 +36,7 @@ const roleConfig: Record<string, { label: string; color: string }> = {
   superadmin: { label: "Super Admin", color: "bg-red-100 text-red-700 border-red-200" },
   admin: { label: "Administrador", color: "bg-primary/10 text-primary border-primary/20" },
   user: { label: "Usuario", color: "bg-muted text-muted-foreground border-border" },
+  auxiliar: { label: "Auxiliar", color: "bg-amber-100 text-amber-700 border-amber-200" },
 };
 
 export default function AdminUsers() {
@@ -220,6 +221,7 @@ export default function AdminUsers() {
                     <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                     <SelectContent>
                       <SelectItem value="user">Usuario</SelectItem>
+                      <SelectItem value="auxiliar">Auxiliar</SelectItem>
                       <SelectItem value="admin">Administrador</SelectItem>
                       <SelectItem value="superadmin">Super Admin</SelectItem>
                     </SelectContent>
@@ -274,6 +276,7 @@ export default function AdminUsers() {
                     <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                     <SelectContent>
                       <SelectItem value="user">Usuario</SelectItem>
+                      <SelectItem value="auxiliar">Auxiliar</SelectItem>
                       <SelectItem value="admin">Administrador</SelectItem>
                       <SelectItem value="superadmin">Super Admin</SelectItem>
                     </SelectContent>

@@ -28,31 +28,33 @@ import AdminContent from "@/pages/admin-content";
 import AdminUsers from "@/pages/admin-users";
 import AdminServices from "@/pages/admin-services";
 
+const FULL_ACCESS = ["admin", "superadmin", "user"];
+
 function Router() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
       <Route path="/auth" component={AuthPage} />
-      <ProtectedRoute path="/dashboard" component={Dashboard} />
+      <ProtectedRoute path="/dashboard" component={Dashboard} allowedRoles={FULL_ACCESS} />
       <ProtectedRoute path="/dashboard/clients" component={Clients} />
-      <ProtectedRoute path="/dashboard/quotes" component={Quotes} />
+      <ProtectedRoute path="/dashboard/quotes" component={Quotes} allowedRoles={FULL_ACCESS} />
       <ProtectedRoute path="/dashboard/simple-quotes" component={SimpleQuotes} />
-      <ProtectedRoute path="/dashboard/projects/:id" component={Projects} />
-      <ProtectedRoute path="/dashboard/projects" component={Projects} />
-      <ProtectedRoute path="/dashboard/calendar" component={Calendar} />
-      <ProtectedRoute path="/dashboard/personnel" component={Personnel} />
-      <ProtectedRoute path="/dashboard/subcontractors" component={Subcontractors} />
-      <ProtectedRoute path="/dashboard/suppliers" component={Suppliers} />
-      <ProtectedRoute path="/dashboard/purchase-orders" component={PurchaseOrders} />
-      <ProtectedRoute path="/dashboard/invoices" component={Invoices} />
-      <ProtectedRoute path="/dashboard/payments" component={Payments} />
-      <ProtectedRoute path="/dashboard/reports" component={Reports} />
-      <ProtectedRoute path="/dashboard/settings" component={Settings} />
-      <ProtectedRoute path="/dashboard/leads" component={Leads} />
-      <ProtectedRoute path="/dashboard/gallery" component={AdminGallery} />
-      <ProtectedRoute path="/dashboard/content" component={AdminContent} />
-      <ProtectedRoute path="/dashboard/users" component={AdminUsers} />
-      <ProtectedRoute path="/dashboard/services" component={AdminServices} />
+      <ProtectedRoute path="/dashboard/projects/:id" component={Projects} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/projects" component={Projects} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/calendar" component={Calendar} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/personnel" component={Personnel} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/subcontractors" component={Subcontractors} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/suppliers" component={Suppliers} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/purchase-orders" component={PurchaseOrders} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/invoices" component={Invoices} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/payments" component={Payments} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/reports" component={Reports} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/settings" component={Settings} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/leads" component={Leads} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/gallery" component={AdminGallery} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/content" component={AdminContent} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/users" component={AdminUsers} allowedRoles={FULL_ACCESS} />
+      <ProtectedRoute path="/dashboard/services" component={AdminServices} allowedRoles={FULL_ACCESS} />
       <Route component={NotFound} />
     </Switch>
   );

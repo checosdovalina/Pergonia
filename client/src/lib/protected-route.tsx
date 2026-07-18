@@ -6,17 +6,22 @@ import { useEffect } from "react";
 export function ProtectedRoute({
   path,
   component: Component,
+  allowedRoles,
 }: {
   path: string;
   component: () => React.JSX.Element;
+  allowedRoles?: string[];
 }) {
   const { user, isLoading } = useAuth();
   const [, setLocation] = useLocation();
-  
-  // Usar useEffect para redirigir después del renderizado
+
   useEffect(() => {
     if (!isLoading && !user) {
       setLocation("/auth");
+      return;
+    }
+    if (!isLoading && user && allowedRoles && !allowedRoles.includes(user.role)) {
+      setLocation("/dashboard/simple-quotes");
     }
   }, [user, isLoading, setLocation]);
 
@@ -30,12 +35,8 @@ export function ProtectedRoute({
             </div>
           );
         }
-
-        if (!user) {
-          // No renderizamos nada mientras se ejecuta la redirección
-          return null;
-        }
-
+        if (!user) return null;
+        if (allowedRoles && !allowedRoles.includes(user.role)) return null;
         return <Component />;
       }}
     </Route>
