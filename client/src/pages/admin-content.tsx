@@ -18,12 +18,12 @@ const defaultContent = [
   { key: "sobre_nosotros", section: "nosotros", label: "Texto Sobre Nosotros", value: "En Pergonia combinamos diseño arquitectónico, ingeniería de calidad y atención personalizada para crear espacios acuáticos y sociales que superan expectativas." },
   { key: "anos_experiencia", section: "stats", label: "Años de Experiencia", value: "15+" },
   { key: "proyectos_realizados", section: "stats", label: "Proyectos Realizados", value: "150+" },
-  { key: "telefono", section: "contacto", label: "Teléfono / WhatsApp", value: "871 218 7073" },
+  { key: "telefono", section: "contacto", label: "Teléfono / WhatsApp", value: "871 338 1861" },
   { key: "email", section: "contacto", label: "Correo Electrónico", value: "contacto@pergonia.mx" },
   { key: "horario", section: "contacto", label: "Horario de Atención", value: "Lunes – Viernes: 8:00 – 18:00 | Sábado: 9:00 – 14:00" },
   { key: "facebook_url", section: "redes", label: "URL de Facebook", value: "https://facebook.com/pergonia.arquitectura" },
   { key: "instagram_url", section: "redes", label: "URL de Instagram", value: "https://instagram.com/pergonia.arquitectura" },
-  { key: "whatsapp_url", section: "redes", label: "URL de WhatsApp", value: "https://wa.me/528712187073" },
+  { key: "whatsapp_url", section: "redes", label: "URL de WhatsApp", value: "https://wa.me/528713381861" },
 ];
 
 const sections = [

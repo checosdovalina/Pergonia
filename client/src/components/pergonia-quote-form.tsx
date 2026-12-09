@@ -32,7 +32,17 @@ const SERVICIOS = [
   { id: "otro",         label: "Otro",             desc: "Servicio personalizado" },
 ];
 
-const UNIDADES = ["global", "m²", "ml", "m³", "pieza", "juego", "hora", "kg"];
+const UNIDADES = [
+  { value: "global", label: "global — Global" },
+  { value: "m²",     label: "m² — Metros cuadrados" },
+  { value: "ml",     label: "ml — Metros lineales" },
+  { value: "m³",     label: "m³ — Metros cúbicos" },
+  { value: "pieza",  label: "pieza — Pieza" },
+  { value: "juego",  label: "juego — Juego" },
+  { value: "lote",   label: "lote — Lote" },
+  { value: "hora",   label: "hora — Hora" },
+  { value: "kg",     label: "kg — Kilogramo" },
+];
 
 // ── Schema ──────────────────────────────────────────────────────────────────
 const partidaSchema = z.object({
@@ -153,7 +163,7 @@ export function PergoniaQuoteForm({ initialData, onSuccess }: Props) {
         notes:         data.notes || "",
         validUntil:    data.validUntil  ? data.validUntil.toISOString()  : null,
         sentDate:      data.sentDate    ? data.sentDate.toISOString()    : null,
-        status:        "draft",
+        status:        initialData?.status || "draft",
         isInterior:    false,
         isExterior:    false,
         isSpecialRequirements: false,
@@ -297,6 +307,15 @@ export function PergoniaQuoteForm({ initialData, onSuccess }: Props) {
             </div>
           ) : (
             <div className="space-y-2">
+              {/* Encabezados de columnas (tablet / escritorio) */}
+              <div className="hidden sm:grid sm:grid-cols-[1fr_92px_72px_108px_82px_56px] gap-1.5 px-3 text-[11px] font-medium text-muted-foreground">
+                <span>Descripción</span>
+                <span>Unidad</span>
+                <span className="text-right">Cant.</span>
+                <span className="text-right">P. Unit.</span>
+                <span className="text-right">Subtotal</span>
+                <span />
+              </div>
               {fields.map((field, i) => {
                 const isExpanded = expandedRows.has(i);
                 const subItems: string[] = form.watch(`partidas.${i}.subItems`) || [];
@@ -306,9 +325,9 @@ export function PergoniaQuoteForm({ initialData, onSuccess }: Props) {
                 return (
                   <div key={field.id} className="border rounded-lg overflow-hidden shadow-sm">
                     {/* ── Fila principal ── */}
-                    <div className="grid grid-cols-12 gap-1 px-3 py-2.5 bg-white items-center">
+                    <div className="grid grid-cols-12 sm:grid-cols-[1fr_92px_72px_108px_82px_56px] gap-1.5 px-3 py-2.5 bg-white items-center">
                       {/* Descripción */}
-                      <div className="col-span-5">
+                      <div className="col-span-12 sm:col-span-1">
                         <FormField control={form.control} name={`partidas.${i}.descripcion`}
                           render={({ field: f }) => (
                             <Input {...f} placeholder="Ej. Obra negra, Tema eléctrico…" className="h-8 text-sm font-medium"
@@ -316,8 +335,29 @@ export function PergoniaQuoteForm({ initialData, onSuccess }: Props) {
                           )} />
                       </div>
 
+                      {/* Unidad */}
+                      <div className="col-span-4 sm:col-span-1">
+                        <FormField control={form.control} name={`partidas.${i}.unidad`}
+                          render={({ field: f }) => (
+                            <Select value={f.value || "global"} onValueChange={f.onChange}>
+                              <FormControl>
+                                <SelectTrigger className="h-8 text-xs px-2">
+                                  <SelectValue placeholder="Unidad">{f.value || "global"}</SelectValue>
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {UNIDADES.map(u => (
+                                  <SelectItem key={u.value} value={u.value} className="text-xs">
+                                    {u.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )} />
+                      </div>
+
                       {/* Cantidad */}
-                      <div className="col-span-2">
+                      <div className="col-span-3 sm:col-span-1">
                         <FormField control={form.control} name={`partidas.${i}.cantidad`}
                           render={({ field: f }) => (
                             <Input type="number" step="0.01" min="0" className="h-8 text-xs text-right"
@@ -329,7 +369,7 @@ export function PergoniaQuoteForm({ initialData, onSuccess }: Props) {
                       </div>
 
                       {/* Precio unitario */}
-                      <div className="col-span-3">
+                      <div className="col-span-5 sm:col-span-1">
                         <FormField control={form.control} name={`partidas.${i}.precioUnitario`}
                           render={({ field: f }) => (
                             <div className="relative">
@@ -344,14 +384,14 @@ export function PergoniaQuoteForm({ initialData, onSuccess }: Props) {
                       </div>
 
                       {/* Subtotal */}
-                      <div className="col-span-1 text-right">
+                      <div className="col-span-6 sm:col-span-1 text-left sm:text-right">
                         <span className="text-xs font-bold text-[#4a5e30]">
                           ${monto.toLocaleString("es-MX", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                         </span>
                       </div>
 
                       {/* Acciones */}
-                      <div className="col-span-1 flex items-center justify-end gap-0.5">
+                      <div className="col-span-6 sm:col-span-1 flex items-center justify-end gap-0.5">
                         <Button type="button" variant="ghost" size="sm"
                           className={cn("h-7 w-7 p-0 transition-colors", isExpanded ? "text-[#4a5e30]" : "text-gray-400 hover:text-[#4a5e30]")}
                           title={isExpanded ? "Ocultar detalle" : "Agregar sub-conceptos / nota"}
