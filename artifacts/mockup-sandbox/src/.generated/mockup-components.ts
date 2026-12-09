@@ -4,5 +4,6 @@ export const modules: ModuleMap = {
   "./components/mockups/landing-pergonia/BoldAsimetrico.tsx": () => import("../components/mockups/landing-pergonia/BoldAsimetrico.tsx"),
   "./components/mockups/landing-pergonia/CenteredMinimal.tsx": () => import("../components/mockups/landing-pergonia/CenteredMinimal.tsx"),
   "./components/mockups/landing-pergonia/HorizontalSplit.tsx": () => import("../components/mockups/landing-pergonia/HorizontalSplit.tsx"),
-  "./components/mockups/landing-pergonia/MixBC.tsx": () => import("../components/mockups/landing-pergonia/MixBC.tsx")
+  "./components/mockups/landing-pergonia/MixBC.tsx": () => import("../components/mockups/landing-pergonia/MixBC.tsx"),
+  "./components/mockups/pergonia-ops/PergoniaOpsPrototype.tsx": () => import("../components/mockups/pergonia-ops/PergoniaOpsPrototype.tsx")
 };
