@@ -919,6 +919,33 @@ export const insertServiceSchema = createInsertSchema(services).omit({
 export type Service = typeof services.$inferSelect;
 export type InsertService = z.infer<typeof insertServiceSchema>;
 
+// Warranty & Payment Conditions Letters schema
+export const warrantyLetters = pgTable("warranty_letters", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull().default("Carta de Garantía y Condiciones de Pago"),
+  clientId: integer("client_id"),
+  clientName: text("client_name").notNull(),
+  clientPhone: text("client_phone"),
+  workAddress: text("work_address"),
+  projectTitle: text("project_title"),
+  quoteId: integer("quote_id"),
+  issueDate: timestamp("issue_date").notNull().defaultNow(),
+  warrantyPeriod: text("warranty_period"),
+  warrantyTerms: text("warranty_terms"),
+  paymentTerms: text("payment_terms"),
+  additionalNotes: text("additional_notes"),
+  createdBy: integer("created_by"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertWarrantyLetterSchema = createInsertSchema(warrantyLetters).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type WarrantyLetter = typeof warrantyLetters.$inferSelect;
+export type InsertWarrantyLetter = z.infer<typeof insertWarrantyLetterSchema>;
+
 // Session schema (para manejar las sesiones de connect-pg-simple)
 export const session = pgTable("session", {
   sid: varchar("sid").primaryKey(),

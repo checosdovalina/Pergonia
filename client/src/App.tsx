@@ -27,6 +27,7 @@ import AdminGallery from "@/pages/admin-gallery";
 import AdminContent from "@/pages/admin-content";
 import AdminUsers from "@/pages/admin-users";
 import AdminServices from "@/pages/admin-services";
+import WarrantyLetters from "@/pages/warranty-letters";
 
 const FULL_ACCESS = ["admin", "superadmin", "user"];
 
@@ -39,6 +40,7 @@ function Router() {
       <ProtectedRoute path="/dashboard/clients" component={Clients} />
       <ProtectedRoute path="/dashboard/quotes" component={Quotes} allowedRoles={FULL_ACCESS} />
       <ProtectedRoute path="/dashboard/simple-quotes" component={SimpleQuotes} />
+      <ProtectedRoute path="/dashboard/warranty-letters" component={WarrantyLetters} />
       <ProtectedRoute path="/dashboard/projects/:id" component={Projects} allowedRoles={FULL_ACCESS} />
       <ProtectedRoute path="/dashboard/projects" component={Projects} allowedRoles={FULL_ACCESS} />
       <ProtectedRoute path="/dashboard/calendar" component={Calendar} allowedRoles={FULL_ACCESS} />

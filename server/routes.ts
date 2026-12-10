@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth } from "./auth";
 import { z } from "zod";
+import { eq } from "drizzle-orm";
 import { google } from 'googleapis';
 import { insertClientSchema, insertProjectSchema, insertQuoteSchema, insertServiceOrderSchema, insertStaffSchema, insertActivitySchema, insertSubcontractorSchema, insertInvoiceSchema, insertSupplierSchema, insertPaymentSchema, insertPurchaseOrderSchema, insertPurchaseOrderItemSchema, insertSettingsSchema, insertLeadSchema } from "@shared/schema";
 
@@ -2793,6 +2794,187 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { users: usersTable } = await import("@shared/schema");
       await database.delete(usersTable).where(eq(usersTable.id, parseInt(req.params.id)));
       res.json({ message: "Usuario eliminado" });
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  // Warranty & Payment Conditions Letters routes
+  const validateLetter = (req, res, next) => {
+    const text = z.string().max(20000).nullable().optional();
+    const parsed = z.object({
+      title: z.string().trim().min(1).max(200).optional(),
+      clientName: z.string().trim().min(1).max(300),
+      clientId: z.number().int().positive().nullable().optional(),
+      quoteId: z.number().int().positive().nullable().optional(),
+      clientPhone: text, workAddress: text, projectTitle: text,
+      warrantyPeriod: text, warrantyTerms: text, paymentTerms: text, additionalNotes: text,
+      issueDate: z.string().refine(v => !isNaN(Date.parse(v)), "Fecha inválida"),
+    }).refine(v => Boolean(v.warrantyTerms?.trim() || v.paymentTerms?.trim()),
+      "Escribe Garantías o Condiciones de pago").safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Revisa el cliente, la fecha y el contenido del documento" });
+    req.body = parsed.data;
+    next();
+  };
+  let warrantyTableReady: Promise<void> | null = null;
+  const ensureWarrantyLettersTable = () => {
+    if (!warrantyTableReady) {
+      warrantyTableReady = (async () => {
+        const { pool } = await import("./db");
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS warranty_letters (
+            id SERIAL PRIMARY KEY,
+            title TEXT NOT NULL DEFAULT 'Carta de Garantía y Condiciones de Pago',
+            client_id INTEGER,
+            client_name TEXT NOT NULL,
+            client_phone TEXT,
+            work_address TEXT,
+            project_title TEXT,
+            quote_id INTEGER,
+            issue_date TIMESTAMP NOT NULL DEFAULT NOW(),
+            warranty_period TEXT,
+            warranty_terms TEXT,
+            payment_terms TEXT,
+            additional_notes TEXT,
+            created_by INTEGER,
+            created_at TIMESTAMP NOT NULL DEFAULT NOW()
+          )
+        `);
+      })().catch((err) => {
+        warrantyTableReady = null;
+        throw err;
+      });
+    }
+    return warrantyTableReady;
+  };
+
+  app.get("/api/warranty-letters", isAuthenticated, async (_req, res) => {
+    try {
+      await ensureWarrantyLettersTable();
+      const { db: database } = await import("./db");
+      const { warrantyLetters } = await import("@shared/schema");
+      const { desc } = await import("drizzle-orm");
+      const rows = await database.select().from(warrantyLetters).orderBy(desc(warrantyLetters.createdAt));
+      res.json(rows);
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  app.post("/api/warranty-letters", isAuthenticated, validateLetter, async (req, res) => {
+    try {
+      await ensureWarrantyLettersTable();
+      const { db: database } = await import("./db");
+      const { warrantyLetters } = await import("@shared/schema");
+      const {
+        title,
+        clientId,
+        clientName,
+        clientPhone,
+        workAddress,
+        projectTitle,
+        quoteId,
+        issueDate,
+        warrantyPeriod,
+        warrantyTerms,
+        paymentTerms,
+        additionalNotes,
+      } = req.body;
+
+      if (!clientName || !String(clientName).trim()) {
+        return res.status(400).json({ message: "El nombre del cliente es requerido" });
+      }
+      const hasWarranty = Boolean(warrantyTerms && String(warrantyTerms).trim());
+      const hasPayment = Boolean(paymentTerms && String(paymentTerms).trim());
+      if (!hasWarranty && !hasPayment) {
+        return res.status(400).json({ message: "Debes escribir al menos Garantías o Condiciones de pago" });
+      }
+
+      const [created] = await database
+        .insert(warrantyLetters)
+        .values({
+          title: title?.trim() || (hasWarranty && hasPayment ? "Carta de Garantía y Condiciones de Pago" : hasWarranty ? "Carta de Garantía" : "Condiciones de Pago"),
+          clientId: clientId ? Number(clientId) : null,
+          clientName: String(clientName).trim(),
+          clientPhone: clientPhone || null,
+          workAddress: workAddress || null,
+          projectTitle: projectTitle || null,
+          quoteId: quoteId ? Number(quoteId) : null,
+          issueDate: issueDate ? new Date(issueDate) : new Date(),
+          warrantyPeriod: hasWarranty ? (warrantyPeriod || null) : null,
+          warrantyTerms: hasWarranty ? String(warrantyTerms) : null,
+          paymentTerms: hasPayment ? String(paymentTerms) : null,
+          additionalNotes: additionalNotes || null,
+          createdBy: req.user?.id || null,
+        })
+        .returning();
+
+      res.status(201).json(created);
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  app.put("/api/warranty-letters/:id", isAuthenticated, validateLetter, async (req, res) => {
+    try {
+      await ensureWarrantyLettersTable();
+      const { db: database } = await import("./db");
+      const { warrantyLetters } = await import("@shared/schema");
+      const id = parseInt(req.params.id);
+      if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ message: "Identificador inválido" });
+      const {
+        title,
+        clientId,
+        clientName,
+        clientPhone,
+        workAddress,
+        projectTitle,
+        quoteId,
+        issueDate,
+        warrantyPeriod,
+        warrantyTerms,
+        paymentTerms,
+        additionalNotes,
+      } = req.body;
+
+      const [updated] = await database
+        .update(warrantyLetters)
+        .set({
+          title: title?.trim() || "Carta de Garantía y Condiciones de Pago",
+          clientId: clientId ? Number(clientId) : null,
+          clientName: String(clientName || "").trim(),
+          clientPhone: clientPhone || null,
+          workAddress: workAddress || null,
+          projectTitle: projectTitle || null,
+          quoteId: quoteId ? Number(quoteId) : null,
+          issueDate: issueDate ? new Date(issueDate) : new Date(),
+          warrantyPeriod: warrantyTerms?.trim() ? (warrantyPeriod || null) : null,
+          warrantyTerms: warrantyTerms?.trim() || null,
+          paymentTerms: paymentTerms?.trim() || null,
+          additionalNotes: additionalNotes || null,
+        })
+        .where(eq(warrantyLetters.id, id))
+        .returning();
+
+      if (!updated) {
+        return res.status(404).json({ message: "Carta no encontrada" });
+      }
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  app.delete("/api/warranty-letters/:id", isAuthenticated, async (req, res) => {
+    try {
+      await ensureWarrantyLettersTable();
+      const { db: database } = await import("./db");
+      const { warrantyLetters } = await import("@shared/schema");
+      const id = parseInt(req.params.id);
+      if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ message: "Identificador inválido" });
+      const deleted = await database.delete(warrantyLetters).where(eq(warrantyLetters.id, id)).returning();
+      if (!deleted.length) return res.status(404).json({ message: "Carta no encontrada" });
+      res.json({ message: "Carta eliminada" });
     } catch (error) {
       res.status(500).json({ message: (error as Error).message });
     }

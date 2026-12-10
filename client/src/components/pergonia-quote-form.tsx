@@ -20,6 +20,7 @@ import { es } from "date-fns/locale";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { ClientForm } from "@/components/client-form";
+import { DEFAULT_GARANTIAS_TEMPLATE, DEFAULT_CONDICIONES_PAGO_TEMPLATE } from "@/lib/pergonia-letterhead-pdf";
 
 // ── Tipos de servicio de Pergonia ───────────────────────────────────────────
 const SERVICIOS = [
@@ -60,11 +61,13 @@ const formSchema = z.object({
   workAddress:   z.string().optional(),
   servicios:     z.array(z.string()).min(1, "Selecciona al menos un tipo de servicio"),
   partidas:      z.array(partidaSchema).default([]),
-  scopeOfWork:   z.string().optional(),
-  totalEstimate: z.number().min(0).default(0),
-  notes:         z.string().optional(),
-  validUntil:    z.date().optional(),
-  sentDate:      z.date().optional(),
+  scopeOfWork:     z.string().optional(),
+  totalEstimate:   z.number().min(0).default(0),
+  garantias:       z.string().optional(),
+  condicionesPago: z.string().optional(),
+  notes:           z.string().optional(),
+  validUntil:      z.date().optional(),
+  sentDate:        z.date().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -107,9 +110,11 @@ export function PergoniaQuoteForm({ initialData, onSuccess }: Props) {
       workAddress:   initialData?.workAddress || "",
       servicios:     getInitialServicios(),
       partidas:      getInitialPartidas(),
-      scopeOfWork:   initialData?.scopeOfWork || "",
-      totalEstimate: Number(initialData?.totalEstimate || 0),
-      notes:         initialData?.notes || "",
+      scopeOfWork:     initialData?.scopeOfWork || "",
+      totalEstimate:   Number(initialData?.totalEstimate || 0),
+      garantias:       initialData?.exteriorBreakdown?._pergoniaGarantias || "",
+      condicionesPago: initialData?.exteriorBreakdown?._pergoniaCondicionesPago || "",
+      notes:           initialData?.notes || "",
       validUntil:    initialData?.validUntil ? new Date(initialData.validUntil) : undefined,
       sentDate:      initialData?.sentDate   ? new Date(initialData.sentDate)   : undefined,
     },
@@ -171,8 +176,10 @@ export function PergoniaQuoteForm({ initialData, onSuccess }: Props) {
         specialRequirements: null,
         optionalComments: null,
         exteriorBreakdown: {
-          _pergoniaServicios: data.servicios,
-          _pergoniaPartidas:  data.partidas,
+          _pergoniaServicios:       data.servicios,
+          _pergoniaPartidas:        data.partidas,
+          _pergoniaGarantias:       data.garantias || "",
+          _pergoniaCondicionesPago: data.condicionesPago || "",
         },
       };
 
@@ -569,6 +576,93 @@ export function PergoniaQuoteForm({ initialData, onSuccess }: Props) {
                     initialFocus />
                 </PopoverContent>
               </Popover>
+              <FormMessage />
+            </FormItem>
+          )} />
+        </div>
+
+        {/* ── Garantías y Condiciones de Pago (Hoja Membretada PDF) ────── */}
+        <div className="space-y-4 rounded-lg border border-[#4a5e30]/20 bg-[#f5f0e8]/40 p-4">
+          <div>
+            <h3 className="text-base font-semibold text-[#4a5e30]">Hoja Membretada: Garantías y Condiciones de Pago</h3>
+            <p className="text-xs text-muted-foreground">
+              Son independientes: puedes llenar solo Garantías, solo Condiciones de Pago, o ambas. Si escribes contenido, se agrega automáticamente una hoja membretada al PDF.
+              Las plantillas son ejemplos editables; revisa sus porcentajes, plazos y exclusiones antes de enviarlas.
+            </p>
+          </div>
+
+          <FormField control={form.control} name="condicionesPago" render={({ field }) => (
+            <FormItem>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <FormLabel className="font-semibold">Condiciones de Pago (editable)</FormLabel>
+                <div className="flex gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2 text-xs"
+                    onClick={() => form.setValue("condicionesPago", DEFAULT_CONDICIONES_PAGO_TEMPLATE)}
+                  >
+                    Cargar plantilla
+                  </Button>
+                  {field.value && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 text-xs text-muted-foreground"
+                      onClick={() => form.setValue("condicionesPago", "")}
+                    >
+                      Limpiar
+                    </Button>
+                  )}
+                </div>
+              </div>
+              <FormControl>
+                <Textarea
+                  {...field}
+                  placeholder="Ej. 50% de anticipo, 30% avance, 20% contra entrega…"
+                  className="min-h-[95px] bg-white"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+
+          <FormField control={form.control} name="garantias" render={({ field }) => (
+            <FormItem>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <FormLabel className="font-semibold">Garantías (editable)</FormLabel>
+                <div className="flex gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2 text-xs"
+                    onClick={() => form.setValue("garantias", DEFAULT_GARANTIAS_TEMPLATE)}
+                  >
+                    Cargar plantilla
+                  </Button>
+                  {field.value && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 text-xs text-muted-foreground"
+                      onClick={() => form.setValue("garantias", "")}
+                    >
+                      Limpiar
+                    </Button>
+                  )}
+                </div>
+              </div>
+              <FormControl>
+                <Textarea
+                  {...field}
+                  placeholder="Ej. Garantía de 1 año en mano de obra a partir de la entrega…"
+                  className="min-h-[95px] bg-white"
+                />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )} />

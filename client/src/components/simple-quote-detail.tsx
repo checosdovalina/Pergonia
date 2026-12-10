@@ -14,6 +14,7 @@ import logoPath from "@assets/pergonia_logo_transparent.png";
 import jsPDF from "jspdf";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { appendLetterheadTermsPage } from "@/lib/pergonia-letterhead-pdf";
 
 interface SimpleQuoteDetailProps {
   open: boolean;
@@ -301,7 +302,7 @@ export function SimpleQuoteDetail({ open, onOpenChange, quote, onEdit }: SimpleQ
       pdf.text("ARQUITECTURA EXTERIOR", M + 30, 19);
       pdf.setFontSize(8);
       pdf.setTextColor(230, 220, 200);
-      pdf.text("Torreón, Coahuila  ·  contacto@pergonia.mx  ·  www.pergonia.mx", M + 30, 25);
+      pdf.text("Torreón, Coahuila  ·  Tel. 871 338 1861  ·  www.pergonia.com", M + 30, 25);
 
       // Quote badge (right side)
       pdf.setTextColor(...GOLD);
@@ -601,6 +602,34 @@ export function SimpleQuoteDetail({ open, onOpenChange, quote, onEdit }: SimpleQ
       pdf.setFont("helvetica", "normal");
       pdf.text("¡Gracias por confiar en Pergonia — Arquitectura Exterior!", W / 2, footerY + 6, { align: "center" });
       pdf.text("Esta cotización tiene vigencia de 30 días a partir de la fecha indicada.", W / 2, footerY + 11, { align: "center" });
+
+      // ─── HOJA MEMBRETADA DE GARANTÍAS / CONDICIONES DE PAGO (SI EXISTEN) ───
+      const garantiasText = (ext._pergoniaGarantias || "").trim();
+      const condicionesPagoText = (ext._pergoniaCondicionesPago || "").trim();
+      if (garantiasText || condicionesPagoText) {
+        const docTitle =
+          garantiasText && condicionesPagoText
+            ? "Garantías y Condiciones de Pago"
+            : garantiasText
+              ? "Carta de Garantía"
+              : "Condiciones de Pago";
+        await appendLetterheadTermsPage(
+          pdf,
+          {
+            title: docTitle,
+            badgeTitle: garantiasText && condicionesPagoText ? "GARANTÍAS Y CONDICIONES" : garantiasText ? "GARANTÍAS" : "CONDICIONES DE PAGO",
+            folioLabel: `Cotización #${quote.id}`,
+            date: quote.createdAt,
+            clientName: client?.name,
+            clientPhone: client?.phone,
+            workAddress: quote.workAddress || project?.address,
+            projectTitle: project?.title,
+            warrantyTerms: garantiasText || null,
+            paymentTerms: condicionesPagoText || null,
+          },
+          true
+        );
+      }
 
       const name = client?.name || project?.title || "cliente";
       const filename = `Cotizacion-${quote.id}-${name.substring(0, 25)}.pdf`;
@@ -933,6 +962,18 @@ export function SimpleQuoteDetail({ open, onOpenChange, quote, onEdit }: SimpleQ
             );
           })()}
 
+          {(quote.exteriorBreakdown?._pergoniaGarantias || quote.exteriorBreakdown?._pergoniaCondicionesPago) && (
+            <div className="space-y-4 rounded-lg border p-4">
+              {quote.exteriorBreakdown?._pergoniaCondicionesPago && <section>
+                <h3 className="font-semibold">Condiciones de Pago</h3>
+                <p className="whitespace-pre-wrap text-sm">{quote.exteriorBreakdown._pergoniaCondicionesPago}</p>
+              </section>}
+              {quote.exteriorBreakdown?._pergoniaGarantias && <section>
+                <h3 className="font-semibold">Garantías</h3>
+                <p className="whitespace-pre-wrap text-sm">{quote.exteriorBreakdown._pergoniaGarantias}</p>
+              </section>}
+            </div>
+          )}
           {/* Alcance del Trabajo */}
           {quote.scopeOfWork && (
             <div>

@@ -79,6 +79,7 @@ export function Sidebar({ className }: SidebarProps) {
       links: [
         { name: "Clientes", path: "/dashboard/clients", icon: <Users className="w-4 h-4" /> },
         { name: "Cotizaciones", path: "/dashboard/simple-quotes", icon: <FileText className="w-4 h-4" /> },
+        { name: "Garantías y Condiciones", path: "/dashboard/warranty-letters", icon: <FileEdit className="w-4 h-4" /> },
         { name: "Proyectos", path: "/dashboard/projects", icon: <Network className="w-4 h-4" /> },
       ],
     },
@@ -102,6 +103,7 @@ export function Sidebar({ className }: SidebarProps) {
     {
       label: "Mi trabajo",
       links: [
+        { name: "Garantías y Condiciones", path: "/dashboard/warranty-letters", icon: <FileEdit className="w-4 h-4" /> },
         { name: "Clientes", path: "/dashboard/clients", icon: <Users className="w-4 h-4" /> },
         { name: "Cotizaciones", path: "/dashboard/simple-quotes", icon: <FileText className="w-4 h-4" /> },
       ],
